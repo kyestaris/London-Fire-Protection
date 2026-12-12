@@ -1002,6 +1002,26 @@
     return html;
   }
 
+  // Package sets — one-tap adds multiple line items
+  var PACKAGE_SETS = [
+    {
+      name: 'Kipps Lane Fire Safety Package',
+      note: '$245/unit',
+      items: [
+        { name: 'Service Fee', price: 50.00, qty: 1, sku: '' },
+        { name: '5lb ABC Fire Extinguisher (New)', price: 70.00, qty: 1, sku: 'D-ABC5W' },
+        { name: 'Smoke Alarm — Battery (10-Year)', price: 45.00, qty: 1, sku: '21031471' },
+        { name: 'Smoke and Carbon Monoxide Alarm — Battery', price: 80.00, qty: 1, sku: '21031518' },
+      ],
+    },
+  ];
+
+  function addPackageSet(pkg) {
+    pkg.items.forEach(function(item) {
+      addLineItem(item.name, item.qty, item.price, item.sku);
+    });
+  }
+
   // Catalogue quick-add items per job type
   var QUICK_ITEMS = {
     'fe-el-inspection-monthly': {
@@ -1219,6 +1239,27 @@
     if (!catalog) { quickAdd.classList.remove('visible'); return; }
 
     document.getElementById('quickAddTitle').textContent = catalog.title;
+
+    // Render package sets for product-sale
+    if (val === 'product-sale' && PACKAGE_SETS.length > 0) {
+      var setHeader = document.createElement('div');
+      setHeader.className = 'ms-section-header';
+      setHeader.textContent = 'Package Sets';
+      content.appendChild(setHeader);
+
+      PACKAGE_SETS.forEach(function(pkg) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'service-item-btn';
+        btn.innerHTML = '<span class="si-name">' + pkg.name + '</span><span class="si-right"><span class="si-note">' + pkg.items.length + ' items</span><span class="si-price">' + pkg.note + '</span></span>';
+        btn.addEventListener('click', function() { addPackageSet(pkg); });
+        content.appendChild(btn);
+      });
+
+      var divider = document.createElement('div');
+      divider.style.cssText = 'border-top:1px solid var(--border);margin:14px 0 10px;';
+      content.appendChild(divider);
+    }
 
     if (catalog.grid) {
       var grid = document.createElement('div');
